@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
@@ -65,9 +65,19 @@ const wallet = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+// The wallet fixture locks from Sep 2 to Dec 2, 2026. Pin the clock inside that
+// window so "can this wallet still bet?" doesn't depend on the day CI runs.
+const MID_LOCK = new Date('2026-10-15T12:00:00Z');
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(MID_LOCK);
   claims = { sub: 'auth0|me' };
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const freshSnapshot = (overrides: Record<string, unknown> = {}) => ({
