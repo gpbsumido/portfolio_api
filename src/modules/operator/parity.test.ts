@@ -6,6 +6,7 @@ import {
   buildFleetShrink,
   buildProductPerformance,
 } from './aggregations.js';
+import { roundCents } from './analytics.js';
 
 /**
  * Cross-repo parity guard.
@@ -84,6 +85,15 @@ describe('operator aggregation parity (keep in sync with paul-explore)', () => {
     expect(result.totals.unexplainedUnits).toBe(7);
     expect(result.totals.unexplainedValue).toBe(20);
     expect(result.totals.explainedByReason).toEqual({ expired: 2 });
+  });
+
+  test('rounds money to the nearest cent, halves away from zero', () => {
+    // 1.005 and 161.7 * 0.05 (Alberta GST on $161.70) times 100 land just
+    // under the half cent in binary, and Math.round sends -12.5 up to -12, so
+    // Math.round(v * 100) / 100 gave 1, 8.08 and -0.12.
+    expect(
+      [1.005, 8.085, 161.7 * 0.05, 0.125, -0.125, 2.675, 10, -0.001].map(roundCents),
+    ).toEqual([1.01, 8.09, 8.09, 0.13, -0.13, 2.68, 10, 0]);
   });
 
   test('finance nets a week after both fees', () => {
