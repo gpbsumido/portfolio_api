@@ -38,8 +38,18 @@ const PERIOD_COUNT: Record<SalesGranularity, number> = {
   year: 5,
 };
 
+/**
+ * Rounds a currency value to whole cents, halves away from zero.
+ *
+ * Scaling first leaves binary noise (1.005 * 100 is 100.49999999999999), so the
+ * scaled value is cut to 15 significant digits before rounding. Rounding the
+ * magnitude keeps a refund the mirror of its charge. paul-explore's toCents
+ * must stay identical (see parity.test).
+ */
 export function roundCents(value: number): number {
-  return Math.round(value * 100) / 100;
+  const cents = Math.round(Number((Math.abs(value) * 100).toPrecision(15)));
+  if (cents === 0) return 0; // never -0, which toEqual and Object.is tell apart
+  return (value < 0 ? -cents : cents) / 100;
 }
 
 /**
