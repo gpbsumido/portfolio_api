@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - version 6.6.2
+
+- **Money rounds half cents away from zero.** `roundCents(1.005)` gave 1.00 because `1.005 * 100` is 100.49999999999999, so Alberta GST on $161.70 came out at $8.08 instead of $8.09, and -0.125 rounded to -0.12 while 0.125 rounded to 0.13, so a refund didn't mirror its charge. The scaled value is cut to 15 significant digits before rounding, and the magnitude is rounded so the sign can't tip it. Everything else rounds as before.
+- Promotions used a private copy of the old rounding and now uses `roundCents` too.
+- paul-explore 9.5.15 makes the same change to `toCents`, and both parity tests pin the case, so ship the two together.
+- The OpenAPI document's `info.version` says 6.6.2.
+
 ## 2026-12-26 - version 6.6.1
 
 - **The zeroproof bet tests no longer depend on the day they run.** The wallet fixture's lock runs from Sep 2 to Dec 2, 2026, so from Dec 3 seven "placing a bet" tests failed because the wallet could no longer bet. The tests pin the clock to Oct 15, 2026, inside the lock, and put the real clock back after each one. No change to the API.
