@@ -14,6 +14,8 @@
 // causation is worse than one that admits what it is showing.
 // ---------------------------------------------------------------------------
 
+import { roundCents } from './analytics.js';
+
 export type PromotionStatus = 'scheduled' | 'active' | 'ended';
 
 export type PromotionWindow = {
@@ -74,10 +76,6 @@ export function measurementWindow(start: Date, end: Date): MeasurementWindow {
     return { start, end, clamped: false };
   }
   return { start: new Date(end.getTime() - maxMs), end, clamped: true };
-}
-
-function roundCents(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 /**
