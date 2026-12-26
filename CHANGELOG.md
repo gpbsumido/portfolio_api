@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - version 6.6.1
+
+- **The zeroproof bet tests no longer depend on the day they run.** The wallet fixture's lock runs from Sep 2 to Dec 2, 2026, so from Dec 3 seven "placing a bet" tests failed because the wallet could no longer bet. The tests pin the clock to Oct 15, 2026, inside the lock, and put the real clock back after each one. No change to the API.
+- The OpenAPI document's `info.version` says 6.6.1. It had stayed at 6.4.4 through 6.5.0 and 6.6.0.
+
 ## 2026-11-25 - version 6.6.0
 
 - **Field ops also goes out over a WebSocket, with replay.** `/api/field-ops/socket` sends `{ sequence, snapshot }` once a second (`?rate=low` for one every 5s), where the sequence is the whole second of the clock. A client that reconnects with `?since=<last sequence>` is sent the seconds it missed first, at most 60. The simulation is a pure function of the clock, so replay just computes those frames again and there's nothing to buffer or store.
